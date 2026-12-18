@@ -11,7 +11,7 @@ export const NAV: { label: string; href: string; external?: boolean }[] = [
 
 export const CAREER: { period: string; text: string }[] = [
   { period: "2025.4 -", text: "ポケットサイン株式会社" },
-  { period: "2023.4 - 2025.3", text: "東京工業大学 修士課程（退学）" },
+  { period: "2023.4 - 2025.3", text: "東京工業大学 同学院 修士課程" },
   { period: "2019.4 - 2023.3", text: "東京工業大学 生命理工学院" },
 ];
 
@@ -29,4 +29,5 @@ export const LINKS: { label: string; href: string }[] = [
   { label: "GitHub", href: "https://github.com/eyemono-moe" },
   { label: "X", href: "https://x.com/eyemono_moe" },
   { label: "Blog", href: "https://log.eyemono.moe" },
+  { label: "BOOTH", href: "https://eyemono.booth.pm" },
 ];
