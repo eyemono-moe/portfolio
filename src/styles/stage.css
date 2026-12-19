@@ -258,6 +258,7 @@ h1 {
   margin: auto;
 }
 .title {
+  align-items: baseline;
   margin-bottom: 25px;
   border-bottom: 2px solid;
   padding-bottom: 14px;
@@ -266,7 +267,7 @@ h2 {
   font-weight: 700;
   font-size: clamp(36px, 4.5vw, 70px);
   margin: 0;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.025em;
   line-height: 1.1;
 }
 .title small {
