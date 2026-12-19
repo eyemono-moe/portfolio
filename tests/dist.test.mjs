@@ -91,8 +91,7 @@ test("hero shows profile", () => {
   ]) {
     assert.ok(html.includes(text), text);
   }
-  assert.match(html, /<rt[^>]*>アイモノ<\/rt>/);
-  assert.match(html, /<rt[^>]*>モエ<\/rt>/);
+  assert.match(html, /<rt[^>]*>アイモノ モエ<\/rt>/);
   assert.ok(!html.includes("正社員"));
   assert.ok(!html.includes("業務委託"));
   assert.ok(!html.includes("フロントエンドエンジニア"));
