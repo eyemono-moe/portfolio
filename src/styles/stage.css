@@ -1,227 +1,480 @@
-/*
- * 帯・キャラ・背景・ヘッダーの演出。
- * body[data-state] = init | hero | content を Stage.astro の script が切り替え、CSS transition で動かす。
- */
-
 :root {
-  --ease: cubic-bezier(0.65, 0, 0.35, 1);
-
-  /* 帯は clip-path の四角形で描く（頂点：左上・右上・右下・左下）。
-     ヘッダー形状では、帯の下端が「ナビの右端（Blog）の右下」を通る 5° の直線になるようにする。
-     ナビの寸法を変数で固定し、Blog の右下座標 (--nav-x, --nav-y) を CSS だけで求める。
-     右側は画面の上にはみ出してよい（はみ出した部分は画面外なので見えない） */
-  --nav-pad: 16px;
-  --nav-item-w: 80px;
-  --nav-item-h: 40px;
-  --nav-gap: 48px;
-  --nav-count: 3;
-  --nav-x: calc(
-    var(--nav-pad) +
-    var(--nav-count) *
-    var(--nav-item-w) +
-    (var(--nav-count) - 1) *
-    var(--nav-gap) +
-    12px
-  );
-  --nav-y: calc(var(--nav-item-h) + 8px);
-  --tan: 0.0875;
-  --hdr-l: calc(var(--nav-y) + var(--nav-x) * var(--tan));
-  --hdr-r: calc(var(--nav-y) - (100vw - var(--nav-x)) * var(--tan));
-  --band-header: polygon(0 0, 100% 0, 100% var(--hdr-r), 0 var(--hdr-l));
+  --ink: #102342;
+  --lime: #c8ff33;
+  --hdr-l: 72px;
 }
-
-@media (max-width: 400px) {
-  :root {
-    --nav-gap: 16px;
-  }
-}
-
-/* 読み込み時の #works へのジャンプは瞬時に。落ち着いてから Stage.astro が .smooth を付ける */
 html.smooth {
   scroll-behavior: smooth;
 }
 body {
-  background: #fff;
+  color: var(--ink);
+  font-size: 15px;
   line-height: 1.7;
-  overflow-x: hidden;
 }
-
-/* ---- 背景レイヤー ---- */
-.band {
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  background: #c8ff33;
-  transition: clip-path 0.6s var(--ease);
+a {
+  color: inherit;
+  text-decoration: none;
 }
-.chara,
-.bgimg {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background-repeat: no-repeat;
-  background-size: auto calc(100% + 120px);
-  transition:
-    background-position 0.6s var(--ease),
-    opacity 0.6s var(--ease);
-  pointer-events: none;
-}
-.chara {
-  background-image: url(/background/chara.webp);
-}
-.bgimg {
-  background-image: url(/background/bg.webp);
-  z-index: -3;
-}
-
-/* 読み込み直後：帯は幅0、キャラは画面外 */
-body[data-state="init"] .band {
-  clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
-}
-body[data-state="init"] .chara {
-  background-position: right -999px bottom -180px;
-}
-body[data-state="init"] .bgimg {
-  opacity: 0;
-  background-position: right calc(25% - 200px) bottom -180px;
-}
-/* ヒーロー（旧トップと同じ配置） */
-body[data-state="hero"] .band {
-  clip-path: polygon(0 0, 50% 0, calc(50% - 17.6vh) 100%, 0 100%);
-}
-body[data-state="hero"] .chara {
-  background-position: right calc(25% - 200px) bottom -180px;
-}
-body[data-state="hero"] .bgimg {
-  opacity: 1;
-  background-position: right calc(25% - 200px) bottom -180px;
-}
-/* スクロール後（旧 Works ページと同じ配置：帯は斜めのヘッダーに、キャラは画面外へ） */
-body[data-state="content"] .band {
-  clip-path: var(--band-header);
-}
-body[data-state="content"] .chara {
-  background-position: right -999px bottom -180px;
-}
-body[data-state="content"] .bgimg {
-  opacity: 0.2;
-  background-position: left calc(80% + 400px) bottom -180px;
-}
-
-/* 帯の変形が終わったら、同じ形の帯をコンテンツの手前に重ねてヘッダーの座布団にする */
-.band-front {
-  position: fixed;
-  inset: 0;
-  z-index: 9;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.15s;
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.12));
-}
-.band-front::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #c8ff33;
-  clip-path: var(--band-header);
-}
-body[data-state="content"] .band-front {
-  opacity: 1;
-  transition: opacity 0.2s 0.55s;
-}
-
-/* ---- ヘッダー：ヒーローでは隠れていて、スクロールすると降りてくる ---- */
 .site-header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 10;
-  padding: 0 var(--nav-pad);
-  transition: top 0.25s var(--ease);
-}
-body:not([data-state="content"]) .site-header {
-  top: -120px;
-}
-/* キーボード操作で隠れたナビにフォーカスが来たら見えるようにする */
-body .site-header:focus-within {
+  position: absolute;
+  width: 100%;
   top: 0;
 }
 
-/* ---- ヒーローの入場アニメーション ---- */
-.hero-inner > * {
-  opacity: 0;
-  transform: translateX(-24px);
-  transition:
-    opacity 0.5s var(--ease),
-    transform 0.5s var(--ease);
+.hero {
+  padding-top: 85px;
 }
-body:not([data-state="init"]) .hero-inner > * {
-  opacity: 1;
-  transform: none;
+h1 rt {
+  font-size: 12px;
+  letter-spacing: 0.22em;
 }
-.hero-inner > :nth-child(2) {
-  transition-delay: 0.08s;
+h1 ruby {
+  ruby-position: under;
+  ruby-align: center;
 }
-.hero-inner > :nth-child(3) {
-  transition-delay: 0.16s;
+.bio h3 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 12px;
 }
-.hero-inner > :nth-child(4) {
-  transition-delay: 0.24s;
+footer {
+  background: var(--ink);
+  color: white;
 }
-.hero-inner > :nth-child(5) {
-  transition-delay: 0.32s;
-}
-.hero-inner > :nth-child(6) {
-  transition-delay: 0.4s;
-}
-
-/* ---- Works：画面に入ったらふわっと表示（JS があるときだけ隠す） ---- */
-.js .work {
-  opacity: 0;
-  transform: translateY(24px);
-  transition:
-    opacity 0.5s var(--ease),
-    transform 0.5s var(--ease);
-}
-.js .work.in {
-  opacity: 1;
-  transform: none;
-}
-
-/* 768〜1100px：テキスト（右端 ≒ 50vw）にキャラが被らないよう、キャラの左端（画像の約34%地点）を 50vw より右に置く */
-@media (min-width: 768px) and (max-width: 1100px) {
-  body[data-state="hero"] .chara {
-    background-position: left calc(50vw + 16px - (100vh + 120px) * 0.4) bottom
-      -180px;
+@media (max-width: 850px) {
+  .hero {
+    padding-top: 64px;
+  }
+  h1 rt {
+    font-size: 10px;
   }
 }
-
-@media (max-width: 767px) {
-  body[data-state="hero"] .band {
-    clip-path: polygon(0 0, 100% 0, 100% calc(300px - 8.75vw), 0 300px);
-  }
-  /* 狭い幅ではキャラを出さない（キャラは Works の新勧イラストで見せる） */
-  .chara {
-    display: none;
-  }
-  /* 帯が上にある状態では背景を薄く（帯の切り替えと判定を揃える） */
-  body[data-state="hero"] .bgimg {
-    opacity: 0.2;
-    background-position: left calc(80% + 400px) bottom -180px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html.smooth {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
-    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override every component transition */
-    transition: none !important;
-    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override every component animation */
-    animation: none !important;
+}
+.site-header,
+nav,
+.id,
+.actions,
+.title,
+.social {
+  display: flex;
+  align-items: center;
+}
+.site-header,
+.title {
+  justify-content: space-between;
+}
+.site-header {
+  z-index: 4;
+  padding: 22px 6vw;
+  font-weight: 700;
+}
+nav {
+  gap: 32px;
+}
+.id {
+  gap: 10px;
+}
+.id img {
+  width: 41px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: white;
+}
+.id b {
+  font-size: 20px;
+  letter-spacing: -1px;
+}
+nav a:hover,
+.social a:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.hero {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  min-height: max(660px, min(100svh, 65vw));
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+}
+.hero:before,
+.hero:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.hero:before {
+  background: var(--lime);
+  clip-path: polygon(71% 0, 100% 0, 100% 100%, 42% 100%);
+}
+.hero:after {
+  background: radial-gradient(#10234226 1px, transparent 1.3px) 0 0 / 14px 14px;
+  mask-image: linear-gradient(115deg, transparent 37%, black 73%);
+}
+.copy {
+  margin: auto 0;
+  padding: 36px 0 66px 7vw;
+  position: relative;
+  z-index: 2;
+  width: 56%;
+  pointer-events: none;
+}
+.copy a,
+.copy button {
+  pointer-events: auto;
+}
+.role {
+  font-size: clamp(13px, 1.25vw, 19px);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  letter-spacing: 0.045em;
+}
+
+h1 {
+  font-size: clamp(48px, 6.65vw, 129px);
+  letter-spacing: -0.052em;
+  line-height: 1.07;
+  margin: 14px 0 0.19em;
+  font-weight: 700;
+}
+.copy p {
+  margin: 27px 0;
+  font-weight: 600;
+  font-size: clamp(14px, 1.3vw, 20px);
+  line-height: 1.95;
+}
+.actions {
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.to-works {
+  border-radius: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  font-weight: bold;
+  justify-content: center;
+  padding: 13px 23px;
+  border: 2px solid var(--ink);
+}
+.to-works {
+  background: var(--lime);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.to-works:hover,
+.to-works:focus-visible {
+  background-color: var(--ink);
+  color: white;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .to-works {
+    transition:
+      background-color 0.12s,
+      color 0.12s;
   }
+  .to-works .arrow {
+    animation: bob 1.6s ease-in-out infinite;
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(4px);
+  }
+}
+.social {
+  gap: 21px;
+  font-weight: bold;
+  font-size: 14px;
+  margin-top: 34px;
+}
+.art {
+  position: absolute;
+  top: 5%;
+  left: 47%;
+  width: 53%;
+  height: 95%;
+  pointer-events: none;
+}
+.art img {
+  height: auto;
+  position: absolute;
+  width: 91%;
+  left: 4%;
+  top: 5%;
+  transition: opacity 0.3s;
+}
+.model {
+  filter: drop-shadow(0 13px 0 #10234221);
+}
+.wire {
+  opacity: 0;
+}
+.art .model {
+  pointer-events: auto;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.model:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: -4px;
+}
+.wire {
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.art.mesh .wire {
+  opacity: 0.76;
+}
+.orbit {
+  position: absolute;
+  top: 15%;
+  left: 4%;
+  width: 86%;
+  aspect-ratio: 1;
+  border: 2px solid white;
+  border-radius: 50%;
+}
+.orbit:after {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  border: 1px dashed #fff;
+}
+
+.panel {
+  padding: 64px 7vw;
+  max-width: 1580px;
+  margin: auto;
+}
+.title {
+  align-items: baseline;
+  margin-bottom: 25px;
+  border-bottom: 2px solid;
+  padding-bottom: 14px;
+}
+h2 {
+  font-weight: 700;
+  font-size: clamp(36px, 4.5vw, 70px);
+  margin: 0;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.title small {
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.cards,
+.bio {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+}
+.cards img {
+  width: 100%;
+  aspect-ratio: 1.88;
+  object-fit: cover;
+  display: block;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  background: #eff4fb;
+}
+
+.cards h3 {
+  font-size: 21px;
+  font-weight: 700;
+  margin-top: 12px;
+}
+
+.bio p {
+  margin: 6px 0;
+  font-size: 14px;
+}
+.bio time {
+  display: inline-block;
+  width: 142px;
+}
+.bio span {
+  display: inline-block;
+  border: 1px solid var(--ink);
+  border-radius: 22px;
+  padding: 3px 13px;
+  margin: 3px;
+}
+
+@media (max-width: 850px) {
+  .site-header {
+    padding: 14px 5vw;
+  }
+  .id b {
+    display: none;
+  }
+  .id img {
+    width: 36px;
+  }
+  nav {
+    gap: 19px;
+    font-size: 13px;
+  }
+  .hero {
+    min-height: 0;
+  }
+  .hero:before {
+    clip-path: polygon(0 0, 100% 0, 100% 83%, 0 96%);
+    height: clamp(335px, 101vw, 526px);
+  }
+  .hero:after {
+    height: clamp(335px, 101vw, 526px);
+    mask-image: linear-gradient(black, transparent);
+  }
+  .art {
+    position: relative;
+    left: 0;
+    top: 0;
+    height: clamp(269px, 81vw, 436px);
+    width: 100%;
+    overflow: hidden;
+    clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%);
+  }
+  .art img {
+    width: clamp(248px, 76vw, 406px);
+    top: 0;
+    left: 52%;
+    transform: translateX(-50%);
+  }
+  .orbit {
+    width: 74%;
+    left: 12%;
+    top: 9%;
+  }
+  .copy {
+    padding: 12px 5vw 31px;
+    width: 100%;
+    text-align: center;
+  }
+  .role,
+  .actions,
+  .social {
+    justify-content: center;
+  }
+  .role {
+    font-size: clamp(11px, 3.35vw, 14px);
+    letter-spacing: 0.02em;
+    gap: 8px;
+  }
+  h1 {
+    font-size: min(12vw, 69px);
+    margin: 7px 0 5px;
+  }
+  .copy p {
+    font-size: clamp(12px, 3.55vw, 16px);
+    margin: 16px 0 20px;
+  }
+  .actions {
+    gap: 10px;
+  }
+  .to-works {
+    font-size: 13px;
+    padding: 10px 15px;
+    gap: 7px;
+  }
+  .social {
+    margin-top: 25px;
+  }
+
+  .panel {
+    padding: 30px 6vw;
+  }
+  .title {
+    margin-bottom: 18px;
+  }
+  .cards,
+  .bio {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .bio time {
+    display: block;
+  }
+  .cards h3 {
+    font-size: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art img {
+    transition: none;
+  }
+}
+.met[hidden] {
+  display: none;
+}
+.met {
+  position: relative;
+  width: fit-content;
+  max-width: 92%;
+  padding: 12px 23px;
+  background: white;
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  filter: drop-shadow(4px 5px 0 var(--ink));
+  margin: 0 2vw 28px auto;
+  font-size: clamp(14px, 1.32vw, 21px);
+  font-weight: 700;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.met svg {
+  position: absolute;
+  right: -36px;
+  top: calc(50% - 15px);
+  width: 37px;
+  height: 32px;
+  overflow: visible;
+}
+.met time {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.09em;
+}
+.met strong {
+  background: linear-gradient(transparent 62%, var(--lime) 62%);
+  font-weight: 700;
+}
+.met span {
+  display: inline-block;
+}
+@media (max-width: 850px) {
+  .met {
+    margin: -20px auto 25px;
+    padding: 9px 15px;
+    font-size: 14px;
+    max-width: 100%;
+    filter: drop-shadow(3px 4px 0 var(--ink));
+  }
+  .met svg {
+    top: -29px;
+    right: 52%;
+    transform: rotate(-90deg) scale(0.8);
+  }
+  .met time {
+    font-size: 10px;
+  }
+}
+.cards article {
+  min-width: 0;
+}
+.cards p {
+  font-size: 15px;
+  margin-top: 12px;
+  line-height: 1.85;
 }
