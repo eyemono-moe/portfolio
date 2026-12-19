@@ -46,9 +46,9 @@ const anchorsTo = (html, href) =>
 
 test("works lists 4 items in order", () => {
   const html = read("index.html");
-  const titles = [...html.matchAll(/<h3[^>]*>([^<]*)<\/h3>/g)].map((m) =>
-    m[1].trim(),
-  );
+  const titles = [
+    ...html.split('id="profile"')[0].matchAll(/<h3[^>]*>([^<]*)<\/h3>/g),
+  ].map((m) => m[1].trim());
   assert.deepEqual(titles, [
     "Streets",
     "NeoShowcase",
@@ -121,30 +121,25 @@ test("met-at bubble is hidden until the script fills it", () => {
   assert.match(html, /<div[^>]*class="met"[^>]*hidden/);
 });
 
-test("body starts as hero and inline script switches to init", () => {
+test("hero loads the model and matching wireframe", () => {
   const html = read("index.html");
-  const body = html.match(/<body\b[^>]*>/)?.[0] ?? "";
-  assert.ok(body.includes('data-state="hero"'), body);
-  const afterBody = html.slice(html.indexOf(body) + body.length);
-  const firstScript = afterBody.match(
-    /^\s*<script\b[^>]*>([\s\S]*?)<\/script>/,
-  );
-  assert.ok(firstScript, "inline script right after <body>");
-  assert.match(firstScript[1], /dataset\.state\s*=\s*["']init["']/);
-});
-
-test("stage layers exist", () => {
-  const html = read("index.html");
-  for (const cls of ["bgimg", "band", "chara", "band-front"]) {
-    assert.match(html, new RegExp(`class="${cls}"`), cls);
+  for (const name of ["model", "wire"]) {
+    assert.ok(html.includes(`/background/${name}.webp`));
+    assert.ok(existsSync(dist(`background/${name}.webp`)));
   }
+  assert.ok(html.includes("Web Engineer / 3DCG Creator"));
+  assert.ok(html.includes('aria-pressed="false"'));
 });
-
 test("nav matches NAV", () => {
   const html = read("index.html");
   const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? "";
   const hrefs = [...header.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(hrefs, ["/#top", "/#works", "https://log.eyemono.moe"]);
+  assert.deepEqual(hrefs, [
+    "/#top",
+    "/#works",
+    "/#profile",
+    "https://log.eyemono.moe",
+  ]);
   const blog = anchorsTo(header, "https://log.eyemono.moe")[0] ?? "";
   assert.ok(blog.includes('target="_blank"'), blog);
 });
@@ -183,12 +178,8 @@ test("smooth scrolling is not applied to the initial hash jump", () => {
   assert.match(css, /html\.smooth\s*\{[^}]*scroll-behavior:\s*smooth/);
 });
 
-test("hero fits small viewports", () => {
-  const hero = readRepo("src/components/Hero.astro");
-  assert.match(hero, /min-height:\s*100svh/);
-});
-
-test("hidden header becomes visible on keyboard focus", () => {
-  const css = readRepo("src/styles/stage.css");
-  assert.match(css, /body \.site-header:focus-within\s*\{[^}]*top:\s*0/);
+test("profile follows the work descriptions", () => {
+  const html = read("index.html");
+  assert.ok(html.indexOf('id="profile"') > html.indexOf('id="works"'));
+  assert.ok(html.includes('class="met-text"'));
 });

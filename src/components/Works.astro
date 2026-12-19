@@ -7,20 +7,9 @@ const works = (await getCollection("works")).sort(
 );
 ---
 
-<section class="works" id="works">
-  <h2>Works</h2>
-  {works.map((work) => <WorkCard work={work} />)}
+<section class="panel" id="works">
+  <div class="title"><h2>Works</h2><small>制作実績</small></div>
+  <div class="cards">
+    {works.map((work) => <WorkCard work={work} />)}
+  </div>
 </section>
-
-<style>
-  .works {
-    max-width: 1024px;
-    margin: 0 auto;
-    padding: calc(var(--hdr-l) + 56px) 16px 64px;
-  }
-  h2 {
-    font-size: 36px;
-    font-weight: 700;
-    margin-bottom: 24px;
-  }
-</style>

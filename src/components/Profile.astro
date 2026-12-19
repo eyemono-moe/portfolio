@@ -1,0 +1,14 @@
+---
+import { CAREER, SKILLS } from "~/consts";
+---
+<section id="profile" class="panel">
+  <div class="title"><h2>Profile</h2><small>プロフィール</small></div>
+  <div class="bio">
+    <div><h3>Career</h3>
+      {CAREER.map(({period,text})=><p><time>{period}</time>{text}</p>)}
+    </div>
+    <div><h3>Skills</h3>
+      {SKILLS.map(skill=><span>{skill}</span>)}
+    </div>
+  </div>
+</section>

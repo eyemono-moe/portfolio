@@ -1,7 +1,6 @@
 ---
 import Footer from "~/components/Footer.astro";
 import Header from "~/components/Header.astro";
-import Stage from "~/components/Stage.astro";
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "~/consts";
 import "~/styles/stage.css";
 
@@ -24,8 +23,6 @@ const pageTitle = title ? `${SITE_TITLE} - ${title}` : SITE_TITLE;
     <meta name="description" content={SITE_DESCRIPTION} />
 
     <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="anonymous" />
-    <link rel="preload" as="image" href="/background/chara.webp" />
-    <link rel="preload" as="image" href="/background/bg.webp" />
 
     <meta property="og:url" content={SITE_URL} />
     <meta property="og:type" content="website" />
@@ -39,13 +36,10 @@ const pageTitle = title ? `${SITE_TITLE} - ${title}` : SITE_TITLE;
     <meta name="twitter:description" content={SITE_DESCRIPTION} />
     <meta name="twitter:image" content="https://eyemono.moe/OGP.webp" />
   </head>
-  <body class="font-sans text-text-black" data-state="hero">
-    <script is:inline>
-      // JS が動くときだけ入場アニメーションの初期状態にする（JS なしでは hero のまま読める）
-      document.body.dataset.state = "init";
-      document.documentElement.classList.add("js");
+  <body class="font-sans">
+    <script>
+      addEventListener("load", () => requestAnimationFrame(() => document.documentElement.classList.add("smooth")));
     </script>
-    <Stage />
     <Header />
     <main>
       <slot />
