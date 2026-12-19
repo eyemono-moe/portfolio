@@ -9,7 +9,7 @@ test("index has Japanese lang and OGP", () => {
   const html = read("index.html");
   assert.match(html, /<html lang="ja"/);
   assert.ok(
-    html.includes('property="og:image" content="https://eyemono.moe/OGP.webp"'),
+    html.includes('property="og:image" content="https://eyemono.moe/OGP.png"'),
   );
   assert.ok(html.includes("<title>eyemono.moe Portfolio</title>"));
   assert.ok(!html.includes("favicon.ico"));
